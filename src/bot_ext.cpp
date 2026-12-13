@@ -174,13 +174,15 @@ void equipInfo(D2UnitStrc* p, D2UnitStrc* it, BotItem* b, D2UnitStrc* merc = nul
     b->reqLvl = (int)I::ITEM_GetRequiredLevel(it, p);
     b->reqOk = I::ITEM_CheckEquipRequirements(it, p, 0, nullptr, nullptr, nullptr) ? 1 : 0;
     // Slot: body location of the item type. Weapons, shields and quivers all list right then left arm, so tell them apart by item type
-    // (ItemTypes.txt rows, checked live: 2 shield, 46 melee weapon, 47 missile weapon, 48 thrown weapon).
+    // (ItemTypes.txt rows, checked live: 2 shield, 46 melee weapon, 47 missile weapon, 48 thrown weapon; 68 orb (ITEMTYPE_Orb), a Sorceress
+    // weapon that is not a melee weapon in ItemTypes.txt).
     eD2BodyLoc l1 = (eD2BodyLoc)0, l2 = (eD2BodyLoc)0;
     I::ITEM_GetTxtItemTypes_BodyLoc1andBodyLoc2(it, &l1, &l2);
     auto isA = [&](int type) { return I::ITEMS_IsA(it, (eD2ItemTypes)type) != 0; };
     if ((int)l1 == 4 && (int)l2 == 5) {
         if (isA(2)) b->slot = 5;                                                                  // shield
         else if (isA(46) && !isA(47) && !isA(48) && !t->nMaxMisDam) b->slot = 4;                  // melee weapon (bows, javelins, thrown weapons excluded)
+        else if (isA(68)) b->slot = 4;                                                            // orb
     } else if ((int)l1 == 6 && (int)l2 == 7) {
         b->slot = 6;                                                      // ring: right ring slot first, the policy picks the hand
     } else if ((int)l1 == (int)l2 && (int)l1 >= 1 && (int)l1 <= 10) {
